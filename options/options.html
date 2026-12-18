@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContextLens Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="options-container">
+    <header class="options-header">
+      <img src="../icons/icon48.png" alt="ContextLens" class="logo" />
+      <div>
+        <h1>ContextLens Settings</h1>
+        <p>Configure LLM reasoning, web search providers, and selection triggers.</p>
+      </div>
+    </header>
+
+    <form id="optionsForm" class="options-form">
+      <section class="card">
+        <h2>Experience &amp; Triggers</h2>
+        <div class="toggle-row">
+          <div>
+            <strong>Demo / Mock Mode</strong>
+            <p>Simulate web retrieval and clustering to preview ContextLens without API keys.</p>
+          </div>
+          <input id="optDemoMode" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Floating Analyze Chip</strong>
+            <p>Display a quick Analyze pill near highlighted text on webpages.</p>
+          </div>
+          <input id="optFloatingTrigger" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <strong>Capture Surrounding Context</strong>
+            <p>Send adjacent paragraph text alongside the selection for better accuracy.</p>
+          </div>
+          <input id="optSurroundingContext" type="checkbox" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>LLM Provider</h2>
+        <label class="field">
+          <span>Provider Adapter</span>
+          <select id="optLlmProvider">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI / Compatible</option>
+          </select>
+        </label>
+
+        <div id="optGeminiFields" class="subfields">
+          <label class="field">
+            <span>Gemini API Key</span>
+            <input id="optGeminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Gemini Model</span>
+            <input id="optGeminiModel" type="text" placeholder="gemini-2.5-flash" />
+          </label>
+        </div>
+
+        <div id="optOpenaiFields" class="subfields hidden">
+          <label class="field">
+            <span>OpenAI API Key</span>
+            <input id="optOpenaiKey" type="password" placeholder="sk-..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Model</span>
+            <input id="optOpenaiModel" type="text" placeholder="gpt-4o-mini" />
+          </label>
+          <label class="field">
+            <span>Base URL</span>
+            <input id="optOpenaiBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Web Search Provider</h2>
+        <label class="field">
+          <span>Search Adapter</span>
+          <select id="optSearchProvider">
+            <option value="gemini_grounding">Gemini Grounded Google Search (uses Gemini key)</option>
+            <option value="tavily">Tavily Search API</option>
+            <option value="serper">Serper.dev (Google Search)</option>
+            <option value="google_cse">Google Custom Search (CSE)</option>
+          </select>
+        </label>
+
+        <div id="optTavilyFields" class="subfields hidden">
+          <label class="field">
+            <span>Tavily API Key</span>
+            <input id="optTavilyKey" type="password" placeholder="tvly-..." autocomplete="off" />
+          </label>
+        </div>
+
+        <div id="optSerperFields" class="subfields hidden">
+          <label class="field">
+            <span>Serper API Key</span>
+            <input id="optSerperKey" type="password" placeholder="Serper X-API-KEY" autocomplete="off" />
+          </label>
+        </div>
+
+        <div id="optGoogleCseFields" class="subfields hidden">
+          <label class="field">
+            <span>Google CSE API Key</span>
+            <input id="optGoogleCseKey" type="password" placeholder="AIza..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Search Engine ID (cx)</span>
+            <input id="optGoogleCseCx" type="text" placeholder="Search Engine ID" />
+          </label>
+        </div>
+      </section>
+
+      <div id="optStatus" class="status-banner hidden"></div>
+
+      <div class="actions-bar">
+        <button id="optTestBtn" type="button" class="btn secondary">Test Connections</button>
+        <button type="submit" class="btn primary">Save Settings</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

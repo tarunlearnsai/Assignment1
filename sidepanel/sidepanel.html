@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContextLens</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <img src="../icons/icon32.png" alt="ContextLens" class="brand-icon" />
+        <div class="brand-text">
+          <span class="brand-name">ContextLens</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="modeBadgeBtn" class="mode-pill" type="button" title="Switch provider or toggle Demo Mode">
+          <span class="mode-dot"></span>
+          <span id="modeBadgeLabel">Demo Mode</span>
+        </button>
+
+        <button id="savedDrawerBtn" class="icon-btn" type="button" title="Pinned & Saved Research">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span id="savedCountBadge" class="count-badge hidden">0</span>
+        </button>
+
+        <button id="settingsBtn" class="icon-btn" type="button" title="API & Extension Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Body -->
+    <main class="panel-body">
+      <!-- Empty / Onboarding View -->
+      <section id="emptyState" class="empty-state">
+        <div class="empty-hero">
+          <div class="empty-badge">Ready on any webpage</div>
+          <h1>Highlight text to verify, contrast &amp; spark ideas</h1>
+          <p class="empty-subtitle">
+            ContextLens stays open beside your reading so you can check claims and explore counterarguments without losing your place.
+          </p>
+        </div>
+
+        <div class="trigger-tips">
+          <div class="tip-card">
+            <span class="tip-step">1</span>
+            <div>
+              <strong>Floating Analyze Chip</strong>
+              <p>Highlight any passage and click the small <em>Analyze</em> pill near your cursor.</p>
+            </div>
+          </div>
+          <div class="tip-card">
+            <span class="tip-step">2</span>
+            <div>
+              <strong>Right-Click Menu</strong>
+              <p>Select text, right-click, and choose <em>Analyze with ContextLens</em>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sample-section">
+          <div class="section-label">Try immediately</div>
+          <div class="sample-buttons">
+            <button class="sample-btn" type="button" data-sample="ai">
+              <span class="sample-tag">Tech &amp; Work</span>
+              <span>"Generative AI tools always double engineering velocity across every enterprise team..."</span>
+            </button>
+            <button class="sample-btn" type="button" data-sample="energy">
+              <span class="sample-tag">Energy &amp; Climate</span>
+              <span>"Grid-scale lithium-iron-phosphate storage fell 40% in cost over 18 months..."</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="manualPasteForm" class="manual-paste-box">
+          <label for="manualPasteInput" class="section-label">Or paste a passage directly</label>
+          <textarea
+            id="manualPasteInput"
+            rows="3"
+            placeholder="Paste a claim, quote, or paragraph to analyze..."
+          ></textarea>
+          <button type="submit" class="primary-btn full-width">Analyze Passage</button>
+        </form>
+      </section>
+
+      <!-- Active Analysis View -->
+      <section id="analysisView" class="analysis-view hidden">
+        <!-- Quote Card -->
+        <article class="quote-card">
+          <div class="quote-meta">
+            <span id="quoteDomain" class="domain-chip">example.com</span>
+            <a id="quoteSourceLink" class="source-title-link" href="#" target="_blank" rel="noopener noreferrer">
+              Source article
+            </a>
+          </div>
+
+          <blockquote id="quoteText" class="quote-text"></blockquote>
+          <button id="quoteExpandBtn" class="text-link-btn hidden" type="button">Show full quote</button>
+
+          <div id="activeAngleRow" class="active-angle-row hidden">
+            <span class="angle-chip-label">Angle:</span>
+            <span id="activeAngleValue" class="angle-chip-value"></span>
+          </div>
+
+          <div class="quote-actions">
+            <button id="copyBriefBtn" class="action-btn" type="button" title="Copy Markdown Summary">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBriefLabel">Copy Brief</span>
+            </button>
+
+            <button id="angleToggleBtn" class="action-btn" type="button" title="Re-run with a different perspective">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Re-run with angle</span>
+            </button>
+
+            <button id="pinBtn" class="action-btn" type="button" title="Pin / Save to local storage">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="pinBtnLabel">Pin</span>
+            </button>
+
+            <button id="clearBtn" class="action-btn subtle" type="button" title="Clear &amp; start a new selection">
+              Clear
+            </button>
+          </div>
+
+          <!-- Inline Angle Picker -->
+          <div id="anglePopover" class="angle-popover hidden">
+            <div class="angle-presets">
+              <button type="button" class="preset-chip" data-angle="Skeptical &amp; contrarian critique">Skeptical</button>
+              <button type="button" class="preset-chip" data-angle="Empirical data &amp; primary benchmarks">Data &amp; Evidence</button>
+              <button type="button" class="preset-chip" data-angle="Business, incentives &amp; policy impact">Business &amp; Policy</button>
+              <button type="button" class="preset-chip" data-angle="Explain simply for non-specialists">Simple</button>
+            </div>
+            <form id="customAngleForm" class="angle-input-row">
+              <input
+                id="customAngleInput"
+                type="text"
+                placeholder="Custom angle (e.g. regulatory risks)..."
+              />
+              <button type="submit" class="primary-btn small">Run</button>
+            </form>
+          </div>
+        </article>
+
+        <!-- Progressive Loading View -->
+        <section id="loadingState" class="loading-state hidden">
+          <div class="stages-card">
+            <div class="stage-step" data-stage="searching">
+              <span class="stage-indicator"></span>
+              <span class="stage-label">Searching sources...</span>
+            </div>
+            <div class="stage-step" data-stage="clustering">
+              <span class="stage-indicator"></span>
+              <span class="stage-label">Grouping perspectives...</span>
+            </div>
+            <div class="stage-step" data-stage="summarizing">
+              <span class="stage-indicator"></span>
+              <span class="stage-label">Drafting summaries &amp; ideas...</span>
+            </div>
+          </div>
+
+          <div class="skeleton-card">
+            <div class="skel skel-badge"></div>
+            <div class="skel skel-title"></div>
+            <div class="skel skel-line"></div>
+            <div class="skel skel-line short"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skel skel-badge"></div>
+            <div class="skel skel-title"></div>
+            <div class="skel skel-line"></div>
+          </div>
+        </section>
+
+        <!-- Error View -->
+        <section id="errorState" class="error-card hidden">
+          <div class="error-title">Could not complete analysis</div>
+          <p id="errorMessage" class="error-message"></p>
+          <div class="error-actions">
+            <button id="retryBtn" class="primary-btn small" type="button">Retry</button>
+            <button id="errorOpenSettingsBtn" class="secondary-btn small" type="button">Open Settings</button>
+          </div>
+        </section>
+
+        <!-- Results View -->
+        <section id="resultsContainer" class="results-container hidden">
+          <!-- Executive Takeaway -->
+          <div class="overview-banner">
+            <div class="overview-header">
+              <span class="overview-label">Synthesis</span>
+              <span id="metaStats" class="meta-stats"></span>
+            </div>
+            <p id="overallSummary" class="overall-summary"></p>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="filter-bar" role="tablist" aria-label="Filter results by group">
+            <button class="filter-pill active" type="button" data-filter="all">All</button>
+            <button class="filter-pill" type="button" data-filter="supporting">Backing</button>
+            <button class="filter-pill" type="button" data-filter="contrasting">Contrasting</button>
+            <button class="filter-pill" type="button" data-filter="fact_check">Fact-Check</button>
+            <button class="filter-pill" type="button" data-filter="ideas">Ideas</button>
+          </div>
+
+          <!-- Thematic Group Cards -->
+          <div id="groupsList" class="groups-list"></div>
+
+          <!-- Ideas & Angles Section -->
+          <section id="ideasSection" class="ideas-section">
+            <div class="ideas-header">
+              <div>
+                <span class="badge badge-ideas">Idea Sparks</span>
+                <h2>Distinct Angles &amp; Next Questions</h2>
+              </div>
+            </div>
+            <div id="ideasList" class="ideas-list"></div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <!-- Slide-over Saved / Pinned Drawer -->
+    <aside id="savedDrawer" class="drawer hidden" aria-hidden="true">
+      <div class="drawer-header">
+        <h2>Pinned Research</h2>
+        <button id="closeSavedBtn" class="icon-btn" type="button" aria-label="Close Pinned Research">&times;</button>
+      </div>
+      <div id="savedList" class="drawer-body"></div>
+    </aside>
+
+    <!-- Slide-over Settings Drawer -->
+    <aside id="settingsDrawer" class="drawer hidden" aria-hidden="true">
+      <div class="drawer-header">
+        <h2>ContextLens Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close Settings">&times;</button>
+      </div>
+
+      <form id="settingsForm" class="drawer-body settings-form">
+        <div class="setting-group">
+          <div class="toggle-row">
+            <div>
+              <strong>Demo / Mock Mode</strong>
+              <p>Test clustering &amp; UI immediately without live API keys.</p>
+            </div>
+            <label class="switch">
+              <input id="settingDemoMode" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Floating Analyze Chip</strong>
+              <p>Show a one-click pill near highlighted text on webpages.</p>
+            </div>
+            <label class="switch">
+              <input id="settingFloatingTrigger" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Capture Surrounding Context</strong>
+              <p>Include nearby paragraph sentences for sharper disambiguation.</p>
+            </div>
+            <label class="switch">
+              <input id="settingSurroundingContext" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div id="liveProvidersSection" class="setting-group">
+          <div class="section-label">LLM Provider</div>
+
+          <label class="field">
+            <span>Reasoning &amp; Clustering Engine</span>
+            <select id="settingLlmProvider">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI / Compatible</option>
+            </select>
+          </label>
+
+          <div id="geminiFields" class="provider-subfields">
+            <label class="field">
+              <span>Gemini API Key</span>
+              <div class="input-with-toggle">
+                <input id="settingGeminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+                <button type="button" class="reveal-btn" data-target="settingGeminiKey">Show</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Gemini Model</span>
+              <input id="settingGeminiModel" type="text" placeholder="gemini-2.5-flash" />
+            </label>
+          </div>
+
+          <div id="openaiFields" class="provider-subfields hidden">
+            <label class="field">
+              <span>OpenAI API Key</span>
+              <div class="input-with-toggle">
+                <input id="settingOpenaiKey" type="password" placeholder="sk-..." autocomplete="off" />
+                <button type="button" class="reveal-btn" data-target="settingOpenaiKey">Show</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <input id="settingOpenaiModel" type="text" placeholder="gpt-4o-mini" />
+            </label>
+            <label class="field">
+              <span>Base URL (optional)</span>
+              <input id="settingOpenaiBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="section-label">Web Search Provider</div>
+
+          <label class="field">
+            <span>Retrieval Adapter</span>
+            <select id="settingSearchProvider">
+              <option value="gemini_grounding">Gemini Grounded Google Search (uses Gemini key)</option>
+              <option value="tavily">Tavily Search API</option>
+              <option value="serper">Serper.dev (Google Search)</option>
+              <option value="google_cse">Google Custom Search (CSE)</option>
+            </select>
+          </label>
+
+          <div id="tavilyFields" class="provider-subfields hidden">
+            <label class="field">
+              <span>Tavily API Key</span>
+              <div class="input-with-toggle">
+                <input id="settingTavilyKey" type="password" placeholder="tvly-..." autocomplete="off" />
+                <button type="button" class="reveal-btn" data-target="settingTavilyKey">Show</button>
+              </div>
+            </label>
+          </div>
+
+          <div id="serperFields" class="provider-subfields hidden">
+            <label class="field">
+              <span>Serper API Key</span>
+              <div class="input-with-toggle">
+                <input id="settingSerperKey" type="password" placeholder="Serper X-API-KEY" autocomplete="off" />
+                <button type="button" class="reveal-btn" data-target="settingSerperKey">Show</button>
+              </div>
+            </label>
+          </div>
+
+          <div id="googleCseFields" class="provider-subfields hidden">
+            <label class="field">
+              <span>Google CSE API Key</span>
+              <div class="input-with-toggle">
+                <input id="settingGoogleCseKey" type="password" placeholder="AIza..." autocomplete="off" />
+                <button type="button" class="reveal-btn" data-target="settingGoogleCseKey">Show</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Search Engine ID (cx)</span>
+              <input id="settingGoogleCseCx" type="text" placeholder="e.g. 0123456789abcdef" />
+            </label>
+          </div>
+        </div>
+
+        <div id="testResultBox" class="test-result hidden"></div>
+
+        <div class="settings-footer">
+          <button id="testConnectionBtn" type="button" class="secondary-btn">Test Keys</button>
+          <button type="submit" class="primary-btn">Save Settings</button>
+        </div>
+
+        <p class="security-note">
+          Keys are stored locally in <code>chrome.storage.local</code> on your device and sent only to your selected providers.
+        </p>
+      </form>
+    </aside>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
